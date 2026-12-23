@@ -1,0 +1,13 @@
+from . import xu_effects_fogging_unlit
+
+
+def build_shader(mat, props, root_path, blend_mode="SCREEN", unpack_gz=False, keep_unpacked=True, **kwargs):
+    return xu_effects_fogging_unlit.build_fogging_unlit_common(
+        mat, props, root_path,
+        shader_name="xu_clouds_particle",
+        blend_mode=blend_mode,
+        max_layers=2,
+        darken=False,
+        unpack_gz=unpack_gz,
+        keep_unpacked=keep_unpacked,
+    )

@@ -1,0 +1,13 @@
+from . import xu_effects_fogging_unlit
+
+
+def build_shader(mat, props, root_path, blend_mode="ALPHA8", unpack_gz=False, keep_unpacked=True, **kwargs):
+    return xu_effects_fogging_unlit.build_fogging_unlit_common(
+        mat, props, root_path,
+        shader_name="xu_effects_fogging_unlit4_dark",
+        blend_mode=blend_mode,
+        max_layers=4,
+        darken=True,
+        unpack_gz=unpack_gz,
+        keep_unpacked=keep_unpacked,
+    )
