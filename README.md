@@ -1,4 +1,4 @@
-![X4 Mesh Importer](assets/X4_Banner_1300x372.png)
+![X4 Mesh Importer](assets/X4_Banner_1300x372_OfficialEmblem.png)
 
 # X4 Mesh Importer - Blender Addon
 
