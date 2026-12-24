@@ -10,10 +10,10 @@ Over time, the addon has grown well beyond a simple importer and now comes with 
 
 ---
 
-## Downloads (Version 4.0)
+## Downloads
 
-* **Addon (Blender 3.5 & 4.2):** [**X4_Mesh_Importer.zip**](https://github.com/Lc4Hunter/X4_Mesh_Importer/releases/download/v4.0.0/X4_Mesh_Importer.zip)
-* **Optional - Offline Manual & Tutorial:** [**X4_Foundation_Tools_Manual.html**](https://github.com/Lc4Hunter/X4_Mesh_Importer/releases/download/v4.0.0/X4_Foundation_Tools_Manual.html) *(single HTML file with screenshots and explanations for every panel - just download and open it in your browser)*
+* **Addon (Blender 3.5 & 4.2):** [**X4_Mesh_Importer.zip**](https://github.com/Lc4Hunter/X4_Mesh_Importer/releases/latest/download/X4_Mesh_Importer.zip)
+* **Optional - Offline Manual & Tutorial:** [**X4_Foundation_Tools_Manual.html**](https://github.com/Lc4Hunter/X4_Mesh_Importer/releases/latest/download/X4_Foundation_Tools_Manual.html) *(single HTML file with screenshots and explanations for every panel - just download and open it in your browser)*
 * **All Releases & Changelogs:** [**Releases**](https://github.com/Lc4Hunter/X4_Mesh_Importer/releases)
 
 > **Note:** Please download **`X4_Mesh_Importer.zip`** from the link above and install that ZIP directly in Blender. Do **not** use GitHub's green *Code -> Download ZIP* button, otherwise Blender will not recognize the folder structure.

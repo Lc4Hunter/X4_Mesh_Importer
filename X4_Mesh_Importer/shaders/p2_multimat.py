@@ -239,11 +239,10 @@ def _get_or_create_linear_to_srgb_group():
     if ng is None:
         ng = bpy.data.node_groups.new(name, 'ShaderNodeTree')
     ng.nodes.clear()
-    ng.inputs.clear()
-    ng.outputs.clear()
+    utils._clear_group_sockets(ng)
 
-    ng.inputs.new('NodeSocketFloat', 'Value')
-    ng.outputs.new('NodeSocketFloat', 'Value')
+    utils._add_group_socket(ng, False, 'NodeSocketFloat', 'Value')
+    utils._add_group_socket(ng, True, 'NodeSocketFloat', 'Value')
 
     nodes = ng.nodes
     links = ng.links
@@ -315,12 +314,11 @@ def _get_or_create_weaken_vcol_group():
     if ng is None:
         ng = bpy.data.node_groups.new(name, 'ShaderNodeTree')
     ng.nodes.clear()
-    ng.inputs.clear()
-    ng.outputs.clear()
+    utils._clear_group_sockets(ng)
 
-    ng.inputs.new('NodeSocketFloat', 'Albedo')
-    ng.inputs.new('NodeSocketColor', 'Color')
-    ng.outputs.new('NodeSocketColor', 'Color')
+    utils._add_group_socket(ng, False, 'NodeSocketFloat', 'Albedo')
+    utils._add_group_socket(ng, False, 'NodeSocketColor', 'Color')
+    utils._add_group_socket(ng, True, 'NodeSocketColor', 'Color')
 
     nodes = ng.nodes
     links = ng.links
@@ -368,12 +366,11 @@ def _get_or_create_udim_select_group(tile_px=512.0):
     if ng is None:
         ng = bpy.data.node_groups.new(name, 'ShaderNodeTree')
     ng.nodes.clear()
-    ng.inputs.clear()
-    ng.outputs.clear()
+    utils._clear_group_sockets(ng)
 
-    ng.inputs.new('NodeSocketVector', 'UV')
-    ng.inputs.new('NodeSocketColor', 'MultimatID')
-    ng.outputs.new('NodeSocketVector', 'Vector')
+    utils._add_group_socket(ng, False, 'NodeSocketVector', 'UV')
+    utils._add_group_socket(ng, False, 'NodeSocketColor', 'MultimatID')
+    utils._add_group_socket(ng, True, 'NodeSocketVector', 'Vector')
 
     nodes = ng.nodes
     links = ng.links

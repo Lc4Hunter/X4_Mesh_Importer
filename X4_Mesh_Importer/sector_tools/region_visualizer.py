@@ -175,7 +175,9 @@ def _get_or_create_rock_material(kind):
     if 'Metallic' in bsdf.inputs:
         bsdf.inputs['Metallic'].default_value = metallic
     bsdf.inputs['Roughness'].default_value = 0.72 if kind not in ('NIVIDIUM', 'ICE') else 0.32
-    if 'Emission' in bsdf.inputs:
+    if 'Emission Color' in bsdf.inputs:
+        bsdf.inputs['Emission Color'].default_value = base_col
+    elif 'Emission' in bsdf.inputs:
         bsdf.inputs['Emission'].default_value = base_col
     if 'Emission Strength' in bsdf.inputs:
         bsdf.inputs['Emission Strength'].default_value = em_str
@@ -206,18 +208,42 @@ def _get_or_create_rock_material(kind):
     return mat
 
 
+def _clear_ng_sockets(ng):
+    if hasattr(ng, "interface"):
+        ng.interface.clear()
+    else:
+        ng.inputs.clear()
+        ng.outputs.clear()
+
+
+def _add_ng_socket(ng, is_output, socket_type, name):
+    if hasattr(ng, "interface"):
+        in_out = 'OUTPUT' if is_output else 'INPUT'
+        return ng.interface.new_socket(name=name, in_out=in_out, socket_type=socket_type)
+    coll = ng.outputs if is_output else ng.inputs
+    return coll.new(socket_type, name)
+
+
+def _ng_output_count(ng):
+    if hasattr(ng, "interface"):
+        return sum(
+            1 for item in ng.interface.items_tree
+            if getattr(item, "item_type", "") == 'SOCKET' and getattr(item, "in_out", "") == 'OUTPUT'
+        )
+    return len(ng.outputs)
+
+
 def _get_or_create_shared_rock_group(kind, subdiv=1):
     grp_name = f"X4SC_SharedRock_{kind}_s{subdiv}"
     ng = bpy.data.node_groups.get(grp_name)
-    if ng is not None and ng.bl_idname == 'GeometryNodeTree' and len(ng.outputs) == 1 and len(ng.nodes) >= 6:
+    if ng is not None and ng.bl_idname == 'GeometryNodeTree' and _ng_output_count(ng) == 1 and len(ng.nodes) >= 6:
         return ng
     if ng is None or ng.bl_idname != 'GeometryNodeTree':
         ng = bpy.data.node_groups.new(grp_name, 'GeometryNodeTree')
 
     ng.nodes.clear()
-    ng.inputs.clear()
-    ng.outputs.clear()
-    ng.outputs.new('NodeSocketGeometry', 'Geometry')
+    _clear_ng_sockets(ng)
+    _add_ng_socket(ng, True, 'NodeSocketGeometry', 'Geometry')
 
     nodes = ng.nodes
     links = ng.links
@@ -930,11 +956,10 @@ def _build_region_field_nodegroup(obj, wants_asteroids, wants_clouds, quality='B
         ng = bpy.data.node_groups.new(ng_name, 'GeometryNodeTree')
 
     ng.nodes.clear()
-    ng.inputs.clear()
-    ng.outputs.clear()
+    _clear_ng_sockets(ng)
 
-    ng.inputs.new('NodeSocketGeometry', 'Geometry')
-    ng.outputs.new('NodeSocketGeometry', 'Geometry')
+    _add_ng_socket(ng, False, 'NodeSocketGeometry', 'Geometry')
+    _add_ng_socket(ng, True, 'NodeSocketGeometry', 'Geometry')
 
     nodes = ng.nodes
     links = ng.links

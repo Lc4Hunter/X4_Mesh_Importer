@@ -171,30 +171,31 @@ def setup_blend_mode(mat, blend_mode="NONE", default_opaque=True, prefer_hashed=
     else:
         mat.use_backface_culling = not (is_additive or is_screen)
 
+    def _set_mat_blend(bm_val, sm_val):
+        if hasattr(mat, "blend_method"):
+            mat.blend_method = bm_val
+        if hasattr(mat, "shadow_method"):
+            mat.shadow_method = sm_val
+
     if is_alpha1:
-        mat.blend_method = 'CLIP'
-        mat.shadow_method = 'CLIP'
+        _set_mat_blend('CLIP', 'CLIP')
         try:
             mat.alpha_threshold = 0.5
         except AttributeError:
             pass
     elif is_additive or is_screen:
-        mat.blend_method = 'BLEND'
-        mat.shadow_method = 'NONE'
-        mat.show_transparent_back = True
+        _set_mat_blend('BLEND', 'NONE')
+        if hasattr(mat, "show_transparent_back"):
+            mat.show_transparent_back = True
     elif is_alpha8:
         if prefer_hashed:
-            mat.blend_method = 'HASHED'
-            mat.shadow_method = 'HASHED'
+            _set_mat_blend('HASHED', 'HASHED')
         else:
-            mat.blend_method = 'BLEND'
-            mat.shadow_method = 'NONE'
+            _set_mat_blend('BLEND', 'NONE')
     elif not default_opaque:
-        mat.blend_method = 'BLEND'
-        mat.shadow_method = 'NONE'
+        _set_mat_blend('BLEND', 'NONE')
     else:
-        mat.blend_method = 'OPAQUE'
-        mat.shadow_method = 'OPAQUE'
+        _set_mat_blend('OPAQUE', 'OPAQUE')
 
     return {
         "is_additive": is_additive or is_screen,
@@ -1345,6 +1346,14 @@ def connect_smooth_metal_to_bsdf(
             hi = max(abs(aniso_x), abs(aniso_y), 0.001)
             lo = min(abs(aniso_x), abs(aniso_y))
             node_bsdf.inputs['Anisotropic'].default_value = min(1.0, max(0.0, 1.0 - (lo / hi)))
+
+
+def _clear_group_sockets(ng):
+    if hasattr(ng, "interface"):
+        ng.interface.clear()
+    else:
+        ng.inputs.clear()
+        ng.outputs.clear()
 
 
 def _add_group_socket(ng, is_output, socket_type, name, default_val=None, min_val=None, max_val=None):

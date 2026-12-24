@@ -398,8 +398,10 @@ def apply_x4_material_data(
                 and "SCREEN" not in bm_up
             )
             if "ALPHA" in bm_up or "ADDITIVE" in bm_up:
-                b_mat.blend_method = 'BLEND'
-                b_mat.shadow_method = 'NONE'
+                if hasattr(b_mat, "blend_method"):
+                    b_mat.blend_method = 'BLEND'
+                if hasattr(b_mat, "shadow_method"):
+                    b_mat.shadow_method = 'NONE'
 
             try:
                 tex.image = img

@@ -1,7 +1,7 @@
 bl_info = {
     "name": "X4 Foundation Tools",
     "author": "Lc4Hunter and Gemini",
-    "version": (4, 0, 0),
+    "version": (4, 0, 1),
     "blender": (3, 5, 0),
     "location": "File > Import, Object Menu",
     "category": "Import-Export",
@@ -39,7 +39,6 @@ sub_modules = [
     "panel.x4_mesh_panel",
     "panel.x4_ao_tools",
     "panel.x4_multimat_tools",
-    "panel.x4_lod_tools",
     "panel.x4_hull_presets",
     "panel.x4_hull_generator",
     "panel.x4_mesh_scaler",

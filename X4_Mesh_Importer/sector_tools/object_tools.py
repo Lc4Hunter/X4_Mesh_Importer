@@ -169,7 +169,9 @@ def _get_dummy_material(kind, color_rgba, emission_strength=0.7):
         bsdf.inputs['Alpha'].default_value = color_rgba[3]
     if 'Roughness' in bsdf.inputs and emission_strength == 0.0:
         bsdf.inputs['Roughness'].default_value = 0.6
-    if 'Emission' in bsdf.inputs:
+    if 'Emission Color' in bsdf.inputs:
+        bsdf.inputs['Emission Color'].default_value = color_rgba
+    elif 'Emission' in bsdf.inputs:
         bsdf.inputs['Emission'].default_value = color_rgba
     if 'Emission Strength' in bsdf.inputs:
         bsdf.inputs['Emission Strength'].default_value = emission_strength
@@ -340,7 +342,16 @@ def _draw_drop_lines():
     if not coords:
         return
 
-    shader = gpu.shader.from_builtin('3D_UNIFORM_COLOR')
+    shader = None
+    for sh_name in ('UNIFORM_COLOR', '3D_UNIFORM_COLOR'):
+        try:
+            shader = gpu.shader.from_builtin(sh_name)
+            if shader is not None:
+                break
+        except Exception:
+            continue
+    if shader is None:
+        return
     batch = batch_for_shader(shader, 'LINES', {"pos": coords})
     gpu.state.blend_set('ALPHA')
     gpu.state.line_width_set(1.5)

@@ -7,6 +7,7 @@ from . import x4_lod_tools
 
 importlib.reload(x4_uv_tools)
 importlib.reload(x4_vertex_tools)
+importlib.reload(x4_lod_tools)
 
 UI_CATEGORY = x4_mod_paths.MESH_UI_CATEGORY
 

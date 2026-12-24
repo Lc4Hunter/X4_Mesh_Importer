@@ -49,7 +49,9 @@ def _get_or_create_border_material():
         bsdf.location = (-40, 0)
         bsdf.inputs['Base Color'].default_value = (0.15, 0.78, 1.0, 1.0)
         bsdf.inputs['Roughness'].default_value = 0.4
-        if 'Emission' in bsdf.inputs:
+        if 'Emission Color' in bsdf.inputs:
+            bsdf.inputs['Emission Color'].default_value = (0.15, 0.78, 1.0, 1.0)
+        elif 'Emission' in bsdf.inputs:
             bsdf.inputs['Emission'].default_value = (0.15, 0.78, 1.0, 1.0)
         if 'Emission Strength' in bsdf.inputs:
             bsdf.inputs['Emission Strength'].default_value = 2.0

@@ -115,7 +115,7 @@ def build_shader(mat, props, root_path, blend_mode="ALPHA8", unpack_gz=False, ke
         m_col_dd = nodes.new('ShaderNodeMix')
         m_col_dd.data_type = 'RGBA'
         m_col_dd.blend_type = 'MULTIPLY'
-        m_col_dd.use_clamp = True
+        m_col_dd.clamp_result = True
         m_col_dd.inputs[0].default_value = 1.0
         m_col_dd.location = (-120, 250)
         links.new(curr_col, m_col_dd.inputs[6])

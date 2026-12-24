@@ -893,10 +893,27 @@ def bake_raw_occlusion_cycles(
             if n_p > 0:
                 me.polygons.foreach_get("use_smooth", prev_poly_smooth)
 
-            prev_mesh_state[me] = (prev_act, prev_ren, prev_as, prev_poly_smooth)
+            has_auto_smooth = hasattr(me, "use_auto_smooth")
+            prev_edge_sharp = None
+            prev_custom_normals = None
+            if seamless_normals and not has_auto_smooth:
+                n_e = len(me.edges)
+                if n_e > 0:
+                    prev_edge_sharp = np.empty(n_e, dtype=bool)
+                    me.edges.foreach_get("use_edge_sharp", prev_edge_sharp)
+                if getattr(me, "has_custom_normals", False) and hasattr(me, "corner_normals") and len(me.loops) > 0:
+                    prev_custom_normals = [tuple(cn.vector) for cn in me.corner_normals]
+
+            prev_mesh_state[me] = (prev_act, prev_ren, prev_as, prev_poly_smooth, prev_edge_sharp, prev_custom_normals)
 
             if seamless_normals:
-                me.use_auto_smooth = False
+                if has_auto_smooth:
+                    me.use_auto_smooth = False
+                else:
+                    if prev_edge_sharp is not None and np.any(prev_edge_sharp):
+                        me.edges.foreach_set("use_edge_sharp", np.zeros(len(me.edges), dtype=bool))
+                    if prev_custom_normals is not None and len(me.vertices) > 0:
+                        me.normals_split_custom_set_from_vertices([(0.0, 0.0, 0.0)] * len(me.vertices))
                 if n_p > 0 and not np.all(prev_poly_smooth):
                     me.polygons.foreach_set("use_smooth", np.ones(n_p, dtype=bool))
                 me.update()
@@ -983,13 +1000,19 @@ def bake_raw_occlusion_cycles(
             results[mname] = (r_ao, r_dt)
 
     finally:
-        for me, (prev_act, prev_ren, prev_as, prev_poly_smooth) in prev_mesh_state.items():
+        for me, (prev_act, prev_ren, prev_as, prev_poly_smooth, prev_edge_sharp, prev_custom_normals) in prev_mesh_state.items():
             tmp_ca = me.color_attributes.get(TMP_ATTR)
             if tmp_ca is not None:
                 me.color_attributes.remove(tmp_ca)
             if len(prev_poly_smooth) == len(me.polygons) and not np.all(prev_poly_smooth):
                 me.polygons.foreach_set("use_smooth", prev_poly_smooth)
-            me.use_auto_smooth = prev_as
+            if hasattr(me, "use_auto_smooth"):
+                me.use_auto_smooth = prev_as
+            else:
+                if prev_edge_sharp is not None and len(prev_edge_sharp) == len(me.edges):
+                    me.edges.foreach_set("use_edge_sharp", prev_edge_sharp)
+                if prev_custom_normals is not None and len(prev_custom_normals) == len(me.loops):
+                    me.normals_split_custom_set(prev_custom_normals)
             if prev_act and prev_act in me.color_attributes:
                 me.color_attributes.active_color = me.color_attributes[prev_act]
             try:
